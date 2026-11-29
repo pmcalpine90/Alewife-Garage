@@ -138,6 +138,36 @@ button.primary { background: var(--accent); color: var(--accent-fg); border-colo
 .actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .tag { font-size: 11px; font-family: var(--font-mono); padding: 1px 6px; border-radius: 4px; background: var(--soft); border: 1px solid var(--line); color: var(--muted); }
 
+/* View switch + table view */
+.views { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--panel-solid); }
+.views button { border: 0; border-radius: 0; background: transparent; justify-content: center; font-weight: 500; padding: 6px 10px; }
+.views button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
+#tableView[hidden] { display: none; }
+#tableView { position: absolute; inset: 0; z-index: 4; background: var(--bg); display: flex; flex-direction: column; min-width: 0; }
+.tv-head { padding-block: 14px 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--line); background: var(--panel-solid); }
+.tv-title { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.tv-title h2 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 19px; margin-right: auto; }
+.tv-title .views { width: 220px; }
+.tv-filters { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: flex-end; }
+.tv-filters .grp { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.tv-filters select { font: 13px var(--font-body); padding: 6px 8px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); min-width: 92px; }
+.tv-filters select:focus-visible { outline: 2px solid var(--accent); }
+.tv-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 13px; }
+.tv-bar .count { font-variant-numeric: tabular-nums; color: var(--muted); margin-right: auto; }
+.tv-body { flex: 1; min-height: 0; overflow: auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+table.members { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 900px; }
+table.members th { position: sticky; top: 0; background: var(--bg); text-align: left; font: 500 11.5px var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 10px 8px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; z-index: 1; }
+table.members th button { all: unset; cursor: pointer; }
+table.members th button:focus-visible { outline: 2px solid var(--accent); }
+table.members th[aria-sort="ascending"] button::after { content: " ▲"; }
+table.members th[aria-sort="descending"] button::after { content: " ▼"; }
+table.members td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.members td.id { font-family: var(--font-mono); font-size: 12.5px; white-space: nowrap; }
+table.members td.num, table.members td.date { font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.members tbody tr { cursor: pointer; }
+table.members tbody tr:hover, table.members tbody tr:focus-visible { background: var(--soft); outline: none; }
+@media (max-width: 760px) { #tableView { display: block; overflow: auto; } .tv-body { overflow: visible; } }
+.empty { padding: 40px 0; color: var(--muted); text-align: center; }
 #tip { position: absolute; pointer-events: none; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; font: 12px var(--font-mono); box-shadow: var(--shadow); white-space: nowrap; z-index: 5; }
 #north { position: absolute; bottom: 14px; left: max(14px, env(safe-area-inset-left, 0px)); font-size: 11.5px; color: var(--muted); background: var(--panel); border: 1px solid var(--line); padding: 4px 8px; border-radius: 6px; }
 
@@ -159,6 +189,7 @@ button.primary { background: var(--accent); color: var(--accent-fg); border-colo
       <span class="sum-hint">Grid A–K × 1–12 · 5 levels</span>
     </summary>
     <div class="tools-body">
+      <div class="views" role="group" aria-label="View"><button type="button" data-view="model" aria-pressed="true">3D model</button><button type="button" data-view="table" aria-pressed="false">Table</button></div>
       <div class="notice"><b>Sample inspection data.</b> Ratings and notes are generated placeholders, not real MBTA records. Import a CSV below to load actual inspection history.</div>
 
       <fieldset>
@@ -215,6 +246,31 @@ button.primary { background: var(--accent); color: var(--accent-fg); border-colo
   </details>
 
   <aside id="detail" class="sheet" aria-live="polite"></aside>
+
+  <section id="tableView" hidden aria-label="Members table">
+    <div class="tv-head">
+      <div class="tv-title">
+        <h2>Members</h2>
+        <div class="views" role="group" aria-label="View"><button type="button" data-view="model" aria-pressed="true">3D model</button><button type="button" data-view="table" aria-pressed="false">Table</button></div>
+      </div>
+      <div class="tv-filters">
+        <div class="grp"><span class="eyebrow">Condition</span><div class="chips" id="fCond"></div></div>
+        <div class="grp"><span class="eyebrow">Level</span><div class="chips" id="fLevel"></div></div>
+        <div class="grp"><label class="eyebrow" for="fLet">Column line A–K</label><select id="fLet"></select></div>
+        <div class="grp"><label class="eyebrow" for="fNum">Column line 1–12</label><select id="fNum"></select></div>
+        <div class="grp"><label class="eyebrow" for="fType">Member type</label><select id="fType"></select></div>
+        <div class="grp"><label class="eyebrow" for="fText">Member ID</label><input type="search" id="fText" placeholder="e.g. COL-D4" autocomplete="off" spellcheck="false"></div>
+      </div>
+      <div class="tv-bar">
+        <span class="count" id="tvCount"></span>
+        <label class="chip"><input type="checkbox" id="fModel">Show only these in the 3D model</label>
+        <button type="button" id="tvReset">Clear filters</button>
+        <button type="button" id="tvExport" class="primary">Export these rows to Excel</button>
+      </div>
+      <div class="msg" id="tvMsg"></div>
+    </div>
+    <div class="tv-body" id="tvBody"></div>
+  </section>
   <div id="tip" hidden></div>
   <div id="north">Drag to orbit · right-drag to pan · scroll to zoom · click a member</div>
 </div>
@@ -553,7 +609,7 @@ const mats = {
 const meshes = [];
 for (const s of specs.values()) {
   const mesh = new THREE.InstancedMesh(s.geom, s.type === 'column' ? mats.steel : mats.concrete, s.mats.length);
-  s.mats.forEach((mt, i) => { mesh.setMatrixAt(i, mt); s.members[i].mesh = mesh; s.members[i].index = i; mesh.setColorAt(i, palette.type[s.type]); });
+  s.mats.forEach((mt, i) => { mesh.setMatrixAt(i, mt); s.members[i].matrix = mt; s.members[i].mesh = mesh; s.members[i].index = i; mesh.setColorAt(i, palette.type[s.type]); });
   mesh.instanceMatrix.needsUpdate = true;
   mesh.computeBoundingSphere();
   mesh.userData = { members: s.members, type: s.type, level: s.level };
@@ -819,7 +875,7 @@ function sheet(rows, widths, filterFrom) {
   }
   return ws;
 }
-function buildWorkbook(list, onlyShown) {
+function buildWorkbook(list, scope) {
   const wb = XLSX.utils.book_new();
   const imported = list.filter(m => m.source === 'imported').length;
   const tally = (label, ms) => {
@@ -832,7 +888,7 @@ function buildWorkbook(list, onlyShown) {
     ['Alewife Garage Inspection Report'],
     [],
     ['Generated', toDate(isoToday())],
-    ['Scope', onlyShown ? `Levels and member types shown in the model (${list.length} members)` : `Whole structure (${list.length} members)`],
+    ['Scope', `${scope} (${list.length} members)`],
     ['Data source', imported ? `${imported} members from imported inspection data; ${list.length - imported} members use generated sample data` : 'Generated sample data, not real inspection records'],
     ['Rating scale', '4 Good, 3 Fair, 2 Poor, 1 Critical'],
     [],
@@ -873,8 +929,11 @@ $('exportBtn').addEventListener('click', async () => {
   const onlyShown = $('exportScope').checked;
   const list = onlyShown ? members.filter(m => state.levels.has(m.level) && state.types.has(m.type)) : members;
   if (!list.length) { msg.textContent = 'No members are shown. Turn on a level and a member type, or untick "Only levels and members shown".'; return; }
+  exportReport(list, onlyShown ? 'Levels and member types shown in the model' : 'Whole structure', msg);
+});
+async function exportReport(list, scope, msg) {
   const filename = `Alewife-Garage-Inspection-Report-${isoToday()}.xlsx`;
-  const wb = buildWorkbook(list, onlyShown);
+  const wb = buildWorkbook(list, scope);
   const dl = await downloadsReady;
   if (!dl) { XLSX.writeFile(wb, filename); msg.textContent = `Downloaded ${filename}.`; return; }
   try {
@@ -888,7 +947,123 @@ $('exportBtn').addEventListener('click', async () => {
       : c === 'host_unavailable' ? 'This app cannot save files. Open the model in a browser or on a computer to export.'
       : 'Export is not available in this view. Open the model in a browser to export.';
   }
+}
+
+/* ---------------- Table view ---------------- */
+// Column lines each member sits on or between, parsed from its grid label
+function linesOf(m) {
+  if (m._lines) return m._lines;
+  const g = m.grid; let let_ = [], num = [];
+  let mm;
+  if ((mm = g.match(/^Line (\S+), (\w)–(\w)$/))) { num = [mm[1]]; let_ = [mm[2], mm[3]]; }
+  else if ((mm = g.match(/^(\w)–(\w) \/ (\S+)–(\S+)$/))) { let_ = [mm[1], mm[2]]; num = [mm[3], mm[4]]; }
+  else if ((mm = g.match(/^(\w) \/ (\S+)$/))) { let_ = [mm[1]]; num = [mm[2]]; }
+  return (m._lines = { let: let_, num });
+}
+const COND = [[4, 'Good', '--r-good'], [3, 'Fair', '--r-fair'], [2, 'Poor', '--r-poor'], [1, 'Critical', '--r-serious']];
+const tflt = { cond: new Set([4, 3, 2, 1]), levels: new Set([1, 2, 3, 4, 5]), let: '', num: '', type: '', text: '', model: false };
+let tSort = { key: 'rating', dir: 1 };
+$('fCond').innerHTML = COND.map(([r, w, t]) => `<label class="chip"><input type="checkbox" id="fc-${r}" data-r="${r}" checked><span class="sw" style="background:var(${t})"></span>${r} ${w}</label>`).join('');
+$('fLevel').innerHTML = [1, 2, 3, 4, 5].map(L => `<label class="chip"><input type="checkbox" id="fl-${L}" data-l="${L}" checked>L${L}</label>`).join('');
+$('fLet').innerHTML = '<option value="">All</option>' + LET.map(l => `<option value="${l}">Line ${l}</option>`).join('');
+$('fNum').innerHTML = '<option value="">All</option>' + NUMS.map(n => `<option value="${n}">Line ${n}</option>`).join('');
+$('fType').innerHTML = '<option value="">All</option>' + Object.entries(TYPES).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
+function tableMatch(m) {
+  const r = latest(m);
+  if (r != null && !tflt.cond.has(r)) return false;
+  if (r == null && tflt.cond.size < 4) return false;
+  if (!tflt.levels.has(m.level)) return false;
+  if (tflt.type && m.type !== tflt.type) return false;
+  const ln = linesOf(m);
+  if (tflt.let && !ln.let.includes(tflt.let)) return false;
+  if (tflt.num && !ln.num.includes(tflt.num)) return false;
+  if (tflt.text && !m.id.toUpperCase().includes(tflt.text)) return false;
+  return true;
+}
+const tableRows = () => members.filter(tableMatch);
+const COLS = [
+  ['id', 'Member ID', m => m.id],
+  ['type', 'Type', m => TYPES[m.type].label],
+  ['level', 'Level', m => m.level],
+  ['grid', 'Grid', m => m.grid],
+  ['rating', 'Rating', m => latest(m) ?? 99],
+  ['date', 'Last inspected', m => m.history.length ? m.history[m.history.length - 1].date : ''],
+  ['finding', 'Latest finding', m => m.history.length ? m.history[m.history.length - 1].desc : ''],
+];
+function filterSummary() {
+  const parts = [];
+  if (tflt.cond.size < 4) parts.push('rating ' + [...tflt.cond].sort((a, b) => b - a).join('/'));
+  if (tflt.levels.size < 5) parts.push('levels ' + [...tflt.levels].sort().map(l => 'L' + l).join(', '));
+  if (tflt.let) parts.push('line ' + tflt.let);
+  if (tflt.num) parts.push('line ' + tflt.num);
+  if (tflt.type) parts.push(TYPES[tflt.type].label.toLowerCase());
+  if (tflt.text) parts.push(`ID contains "${tflt.text}"`);
+  return parts.length ? 'Filtered table: ' + parts.join('; ') : 'Whole structure';
+}
+function renderTable() {
+  const rows = tableRows();
+  const col = COLS.find(c => c[0] === tSort.key);
+  rows.sort((a, b) => { const x = col[2](a), y = col[2](b); return (x < y ? -1 : x > y ? 1 : a.id.localeCompare(b.id)) * tSort.dir; });
+  $('tvCount').textContent = `Showing ${rows.length.toLocaleString()} of ${members.length.toLocaleString()} members`;
+  if (!rows.length) { $('tvBody').innerHTML = '<div class="empty">No members match these filters. Clear a filter to see more.</div>'; return; }
+  const head = COLS.map(([k, l]) => `<th scope="col" aria-sort="${tSort.key === k ? (tSort.dir > 0 ? 'ascending' : 'descending') : 'none'}"><button type="button" data-k="${k}">${l}</button></th>`).join('');
+  const body = rows.map(m => {
+    const r = latest(m), last = m.history[m.history.length - 1];
+    return `<tr tabindex="0" data-id="${esc(m.id)}"><td class="id">${esc(m.id)}</td><td>${TYPES[m.type].label}</td><td class="num">L${m.level}</td><td>${esc(m.grid)}</td>`
+      + `<td class="num"><span class="badge">${scoreBox(r, true)}<span>${r == null ? 'Not inspected' : RATING_WORD[r]}</span></span></td>`
+      + `<td class="date">${last ? last.date : ''}</td><td>${last ? esc(last.desc) : ''}</td></tr>`;
+  }).join('');
+  $('tvBody').innerHTML = `<table class="members"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+}
+// Hide non-matching members in the 3D model when asked
+const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
+function applyModelFilter() {
+  const touched = new Set();
+  members.forEach(m => { m.mesh.setMatrixAt(m.index, !tflt.model || tableMatch(m) ? m.matrix : ZERO); touched.add(m.mesh); });
+  touched.forEach(mesh => mesh.instanceMatrix.needsUpdate = true);
+}
+function tableChanged() { renderTable(); if (tflt.model) applyModelFilter(); }
+$('fCond').addEventListener('change', e => { const r = +e.target.dataset.r; e.target.checked ? tflt.cond.add(r) : tflt.cond.delete(r); tableChanged(); });
+$('fLevel').addEventListener('change', e => { const L = +e.target.dataset.l; e.target.checked ? tflt.levels.add(L) : tflt.levels.delete(L); tableChanged(); });
+$('fLet').addEventListener('change', e => { tflt.let = e.target.value; tableChanged(); });
+$('fNum').addEventListener('change', e => { tflt.num = e.target.value; tableChanged(); });
+$('fType').addEventListener('change', e => { tflt.type = e.target.value; tableChanged(); });
+$('fText').addEventListener('input', e => { tflt.text = e.target.value.trim().toUpperCase(); tableChanged(); });
+$('fModel').addEventListener('change', e => { tflt.model = e.target.checked; applyModelFilter(); });
+$('tvReset').addEventListener('click', () => {
+  tflt.cond = new Set([4, 3, 2, 1]); tflt.levels = new Set([1, 2, 3, 4, 5]); tflt.let = tflt.num = tflt.type = tflt.text = '';
+  document.querySelectorAll('#fCond input, #fLevel input').forEach(i => i.checked = true);
+  ['fLet', 'fNum', 'fType', 'fText'].forEach(id => $(id).value = '');
+  tableChanged();
 });
+$('tvExport').addEventListener('click', () => {
+  const msg = $('tvMsg');
+  if (!window.XLSX) { msg.textContent = 'The spreadsheet library did not load. Check your internet connection and reload the page.'; return; }
+  const rows = tableRows();
+  if (!rows.length) { msg.textContent = 'No rows to export. Clear a filter first.'; return; }
+  exportReport(rows, filterSummary(), msg);
+});
+$('tvBody').addEventListener('click', e => {
+  const th = e.target.closest('th button');
+  if (th) { const k = th.dataset.k; tSort = { key: k, dir: tSort.key === k ? -tSort.dir : 1 }; renderTable(); return; }
+  const tr = e.target.closest('tr[data-id]');
+  if (tr) openInModel(tr.dataset.id);
+});
+$('tvBody').addEventListener('keydown', e => {
+  const tr = e.target.closest('tr[data-id]');
+  if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openInModel(tr.dataset.id); }
+});
+function openInModel(id) {
+  const m = byId.get(id.toUpperCase()); if (!m) return;
+  if (tflt.model && !tableMatch(m)) { tflt.model = false; $('fModel').checked = false; applyModelFilter(); }
+  setView('model'); select(m); flyTo(m, true);
+}
+function setView(v) {
+  $('tableView').hidden = v !== 'table';
+  document.querySelectorAll('.views button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
+  if (v === 'table') { tip.hidden = true; renderTable(); }
+}
+document.querySelectorAll('.views button').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
 
 /* ---------------- Theme sync ---------------- */
 function onTheme() { readPalette(); scene.background.copy(palette.sky); groundMat.color.copy(palette.ground); gridMat.color.copy(palette.grid); repaintAll(); }

@@ -14,6 +14,20 @@ Load real data with **Import CSV** in the page.
 Download `index.html` and open it in a web browser (Chrome, Edge, Firefox or Safari).
 It needs an internet connection to load the 3D library and fonts.
 
+## Table view
+
+Switch between **3D model** and **Table** at the top of the side panel. The table lists every member
+with its latest rating, last inspection date and latest finding, and can be filtered by:
+
+- **Condition**: 4 Good, 3 Fair, 2 Poor, 1 Critical
+- **Level**: L1 to L5
+- **Column line**: a lettered line (A–K) and/or a numbered line (1–12); a member matches when it sits on or spans that line
+- **Member type** and **Member ID**
+
+Click a column heading to sort. Click a row to open that member in the 3D model with its inspection history.
+Tick **Show only these in the 3D model** to hide everything that doesn't match the filters.
+**Export these rows to Excel** saves the filtered rows as an Excel report.
+
 ## Excel report
 
 Click **Export Excel report** in the side panel to download a workbook (`.xlsx`) with four sheets:
