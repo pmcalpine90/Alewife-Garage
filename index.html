@@ -223,13 +223,12 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 /* ---------------- Grid & structure ---------------- */
 const LET = ['A','B','C','D','E','F','G','H','J','K'];          // "I" skipped per drafting convention
-const LSP = [45,36,36,18,36,36,36,36,45];                        // ft, A→K (as-built R-101C–R-105B)
+const LSP = [45,36,36,18,36,36,36,36,45];                        // ft, A→K 
 const NUMS = ['1','2','3','4','5','6','7','8','9','10','11','11.5','12'];
-const NSP = [63,63,63,63,36,63,63,63,63,63,17,18.25];            // ft, 1→12 (as-built)
+const NSP = [63,63,63,63,36,63,63,63,63,63,17,18.25];            // ft, 1→12 
 const X = [0]; LSP.forEach(s => X.push(X[X.length-1] + s));
 const Z = [0]; NSP.forEach(s => Z.push(Z[Z.length-1] + s));
 const NB = NSP.length;                                           // numbered bays
-// Framed deck bays per the as-built plans: L2 stops at line B (A–B open to grade) and at line 11;
 // the light well between lines 5–6 is open from B to J on every elevated level.
 const isLightWell = (i, j) => j === 4 && i >= 1 && i <= 7;
 // Vehicle ramp: bay 2–3 from B to J climbs one full level west → east (RAMP UP at B, RAMP DN at J).
