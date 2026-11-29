@@ -14,6 +14,18 @@ Load real data with **Import CSV** in the page.
 Download `index.html` and open it in a web browser (Chrome, Edge, Firefox or Safari).
 It needs an internet connection to load the 3D library and fonts.
 
+## Excel report
+
+Click **Export Excel report** in the side panel to download a workbook (`.xlsx`) with four sheets:
+
+- **Summary**: counts by rating for each level and each member type, with average rating
+- **Watch list**: members whose latest rating is 2 (poor) or 1 (critical)
+- **All members**: latest rating, finding and change since the first inspection for every member
+- **Inspection history**: one row per inspection
+
+Tick **Only levels and members shown** to limit the report to what is currently visible in the model.
+The report reflects any imported CSV data and states which members still use sample data.
+
 ## Importing inspection data
 
 CSV columns: `member_id,date,rating,description`

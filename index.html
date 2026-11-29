@@ -195,6 +195,14 @@ button.primary { background: var(--accent); color: var(--accent-fg); border-colo
       </fieldset>
 
       <fieldset>
+        <legend class="eyebrow">Excel report</legend>
+        <label class="chip" style="align-self:flex-start"><input type="checkbox" id="exportScope">Only levels and members shown</label>
+        <div class="actions"><button type="button" id="exportBtn" class="primary">Export Excel report</button></div>
+        <div class="msg" id="exportMsg"></div>
+        <div class="help">Workbook with a condition summary, the watch list, the latest rating for every member and the full inspection history.</div>
+      </fieldset>
+
+      <fieldset>
         <legend class="eyebrow">Inspection data</legend>
         <div class="actions">
           <label class="btn" for="csvInput">Import CSV<input type="file" id="csvInput" accept=".csv,text/csv,text/plain"></label>
@@ -211,6 +219,7 @@ button.primary { background: var(--accent); color: var(--accent-fg); border-colo
   <div id="north">Drag to orbit · right-drag to pan · scroll to zoom · click a member</div>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.mini.min.js"></script>
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -794,6 +803,91 @@ $('csvInput').addEventListener('change', async e => {
     repaintAll(); renderDetail();
   } catch (err) { msg.textContent = `Could not read the file: ${err.message}`; }
   e.target.value = '';
+});
+
+/* ---------------- Excel report ---------------- */
+const downloadsReady = window.claude?.use ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
+const toDate = s => { const [y, mo, d] = s.split('-').map(Number); return new Date(y, mo - 1, d); };
+const isoToday = () => { const t = new Date(); return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`; };
+const levelLabel = L => LEVEL_NAMES[L].replace(' · ', ' – ');
+function sheet(rows, widths, filterFrom) {
+  const ws = XLSX.utils.aoa_to_sheet(rows, { dateNF: 'yyyy-mm-dd' });
+  ws['!cols'] = widths.map(wch => ({ wch }));
+  if (filterFrom != null) {
+    const r = XLSX.utils.decode_range(ws['!ref']); r.s.r = filterFrom;
+    ws['!autofilter'] = { ref: XLSX.utils.encode_range(r) };
+  }
+  return ws;
+}
+function buildWorkbook(list, onlyShown) {
+  const wb = XLSX.utils.book_new();
+  const imported = list.filter(m => m.source === 'imported').length;
+  const tally = (label, ms) => {
+    const c = { 1: 0, 2: 0, 3: 0, 4: 0 }; let none = 0, sum = 0, n = 0;
+    ms.forEach(m => { const r = latest(m); if (r == null) none++; else { c[r]++; sum += r; n++; } });
+    return [label, ms.length, c[4], c[3], c[2], c[1], none, n ? Math.round(sum / n * 100) / 100 : ''];
+  };
+  const head = k => [k, 'Members', '4 Good', '3 Fair', '2 Poor', '1 Critical', 'Not inspected', 'Average rating'];
+  const rows = [
+    ['Alewife Garage Inspection Report'],
+    [],
+    ['Generated', toDate(isoToday())],
+    ['Scope', onlyShown ? `Levels and member types shown in the model (${list.length} members)` : `Whole structure (${list.length} members)`],
+    ['Data source', imported ? `${imported} members from imported inspection data; ${list.length - imported} members use generated sample data` : 'Generated sample data, not real inspection records'],
+    ['Rating scale', '4 Good, 3 Fair, 2 Poor, 1 Critical'],
+    [],
+    ['Condition by level'], head('Level'),
+  ];
+  for (let L = 1; L <= 5; L++) { const ms = list.filter(m => m.level === L); if (ms.length) rows.push(tally(levelLabel(L), ms)); }
+  rows.push(tally('Total', list), [], ['Condition by member type'], head('Member type'));
+  Object.entries(TYPES).forEach(([k, v]) => { const ms = list.filter(m => m.type === k); if (ms.length) rows.push(tally(v.label, ms)); });
+  rows.push(tally('Total', list));
+  XLSX.utils.book_append_sheet(wb, sheet(rows, [30, 10, 9, 9, 9, 10, 13, 14]), 'Summary');
+
+  const memberCols = m => [m.id, m.name, TYPES[m.type].label, levelLabel(m.level), m.grid];
+  const last = m => m.history[m.history.length - 1];
+  const watch = list.filter(m => latest(m) != null && latest(m) <= 2)
+    .sort((a, b) => latest(a) - latest(b) || a.level - b.level || a.id.localeCompare(b.id));
+  XLSX.utils.book_append_sheet(wb, sheet([
+    ['Member ID', 'Member', 'Type', 'Level', 'Grid', 'Latest rating', 'Condition', 'Inspected', 'Finding', 'Source'],
+    ...watch.map(m => [...memberCols(m), latest(m), RATING_WORD[latest(m)], toDate(last(m).date), last(m).desc, m.source]),
+  ], [24, 40, 16, 12, 18, 12, 11, 12, 60, 10], 0), 'Watch list');
+
+  XLSX.utils.book_append_sheet(wb, sheet([
+    ['Member ID', 'Member', 'Type', 'Level', 'Grid', 'Latest rating', 'Condition', 'Last inspected', 'Latest finding', 'First rating', 'Change since first', 'Inspections', 'Source'],
+    ...list.map(m => {
+      const h = m.history, r = latest(m);
+      return [...memberCols(m), r ?? '', r == null ? 'Not inspected' : RATING_WORD[r], h.length ? toDate(last(m).date) : '', h.length ? last(m).desc : '',
+        h.length ? h[0].rating : '', h.length ? r - h[0].rating : '', h.length, m.source];
+    }),
+  ], [24, 40, 16, 12, 18, 12, 13, 14, 60, 11, 17, 11, 10], 0), 'All members');
+
+  const hist = [['Member ID', 'Type', 'Level', 'Grid', 'Date', 'Rating', 'Condition', 'Finding', 'Source']];
+  list.forEach(m => m.history.forEach(e => hist.push([m.id, TYPES[m.type].label, levelLabel(m.level), m.grid, toDate(e.date), e.rating, RATING_WORD[e.rating] ?? '', e.desc, m.source])));
+  XLSX.utils.book_append_sheet(wb, sheet(hist, [24, 16, 12, 18, 12, 8, 11, 60, 10], 0), 'Inspection history');
+  return wb;
+}
+$('exportBtn').addEventListener('click', async () => {
+  const msg = $('exportMsg');
+  if (!window.XLSX) { msg.textContent = 'The spreadsheet library did not load. Check your internet connection and reload the page.'; return; }
+  const onlyShown = $('exportScope').checked;
+  const list = onlyShown ? members.filter(m => state.levels.has(m.level) && state.types.has(m.type)) : members;
+  if (!list.length) { msg.textContent = 'No members are shown. Turn on a level and a member type, or untick "Only levels and members shown".'; return; }
+  const filename = `Alewife-Garage-Inspection-Report-${isoToday()}.xlsx`;
+  const wb = buildWorkbook(list, onlyShown);
+  const dl = await downloadsReady;
+  if (!dl) { XLSX.writeFile(wb, filename); msg.textContent = `Downloaded ${filename}.`; return; }
+  try {
+    const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+    await dl.save({ filename, data: new Blob([buf]) });
+    msg.textContent = `Saved ${filename}.`;
+  } catch (e) {
+    const c = e && e.code;
+    msg.textContent = c === 'declined' ? 'Export cancelled.'
+      : c === 'rate_limited' ? 'A save prompt is already open. Try again in a moment.'
+      : c === 'host_unavailable' ? 'This app cannot save files. Open the model in a browser or on a computer to export.'
+      : 'Export is not available in this view. Open the model in a browser to export.';
+  }
 });
 
 /* ---------------- Theme sync ---------------- */
