@@ -139,7 +139,7 @@ button.primary { background: var(--accent); color: var(--accent-fg); border-colo
 .tag { font-size: 11px; font-family: var(--font-mono); padding: 1px 6px; border-radius: 4px; background: var(--soft); border: 1px solid var(--line); color: var(--muted); }
 
 /* View switch + table view */
-.views { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--panel-solid); }
+.views { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--panel-solid); }
 .views button { border: 0; border-radius: 0; background: transparent; justify-content: center; font-weight: 500; padding: 6px 10px; }
 .views button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
 #tableView[hidden] { display: none; }
@@ -147,7 +147,7 @@ button.primary { background: var(--accent); color: var(--accent-fg); border-colo
 .tv-head { padding-block: 14px 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--line); background: var(--panel-solid); }
 .tv-title { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
 .tv-title h2 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 19px; margin-right: auto; }
-.tv-title .views { width: 220px; }
+.tv-title .views { width: 300px; max-width: 100%; }
 .tv-filters { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: flex-end; }
 .tv-filters .grp { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .tv-filters select { font: 13px var(--font-body); padding: 6px 8px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); min-width: 92px; }
@@ -167,6 +167,42 @@ table.members td.num, table.members td.date { font-variant-numeric: tabular-nums
 table.members tbody tr { cursor: pointer; }
 table.members tbody tr:hover, table.members tbody tr:focus-visible { background: var(--soft); outline: none; }
 @media (max-width: 760px) { #tableView { display: block; overflow: auto; } .tv-body { overflow: visible; } }
+#entryView[hidden] { display: none; }
+#entryView { position: absolute; inset: 0; z-index: 4; background: var(--bg); overflow: auto; }
+.ev-wrap { max-width: 1120px; margin: 0 auto; padding-block: 0 32px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.ev-head { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding-top: 14px; }
+.ev-head h2 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 19px; margin-right: auto; }
+.ev-head .views { width: 300px; max-width: 100%; }
+.ev-store { grid-column: 1 / -1; font-size: 12.5px; color: var(--muted); }
+.ev-store b { color: var(--fg); font-weight: 600; }
+.card { background: var(--panel-solid); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field input[type="text"], .field input[type="date"], .field input[type="search"], .field textarea { font: 14px var(--font-body); padding: 8px 10px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); width: 100%; }
+.field input#evMember { font-family: var(--font-mono); }
+.field textarea { resize: vertical; min-height: 64px; }
+.field :focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.member-info { font-size: 13px; color: var(--muted); min-height: 1.4em; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.member-info b { color: var(--fg); font-weight: 600; }
+.rate { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.rate input { position: absolute; opacity: 0; pointer-events: none; }
+.rate label { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; border: 2px solid var(--line); border-radius: 9px; cursor: pointer; background: var(--panel); }
+.rate label b { font: 800 24px var(--font-display); line-height: 1; }
+.rate label span { font-size: 12px; color: var(--muted); }
+.rate input:checked + label { border-color: var(--c); background: var(--c); color: #fff; }
+.rate input:checked + label span { color: #fff; }
+.rate input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.presets button { font-weight: 400; font-size: 12px; padding: 4px 9px; border-radius: 999px; text-align: left; }
+.counter { font: 11.5px var(--font-mono); color: var(--muted); align-self: flex-end; }
+.recent { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.recent li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 9px 0; border-top: 1px solid var(--line); }
+.recent li:first-child { border-top: 0; }
+.recent .who { font: 12px var(--font-mono); color: var(--muted); }
+.recent .mid-link { all: unset; cursor: pointer; font: 500 13px var(--font-mono); color: var(--accent); }
+.recent .mid-link:focus-visible { outline: 2px solid var(--accent); }
+.recent .del { font-weight: 400; font-size: 12px; padding: 3px 8px; }
+@media (max-width: 860px) { .ev-wrap { grid-template-columns: minmax(0, 1fr); } }
 .empty { padding: 40px 0; color: var(--muted); text-align: center; }
 #tip { position: absolute; pointer-events: none; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; font: 12px var(--font-mono); box-shadow: var(--shadow); white-space: nowrap; z-index: 5; }
 #north { position: absolute; bottom: 14px; left: max(14px, env(safe-area-inset-left, 0px)); font-size: 11.5px; color: var(--muted); background: var(--panel); border: 1px solid var(--line); padding: 4px 8px; border-radius: 6px; }
@@ -189,7 +225,7 @@ table.members tbody tr:hover, table.members tbody tr:focus-visible { background:
       <span class="sum-hint">Grid A–K × 1–12 · 5 levels</span>
     </summary>
     <div class="tools-body">
-      <div class="views" role="group" aria-label="View"><button type="button" data-view="model" aria-pressed="true">3D model</button><button type="button" data-view="table" aria-pressed="false">Table</button></div>
+      <div class="views" role="group" aria-label="View"><button type="button" data-view="model" aria-pressed="true">3D model</button><button type="button" data-view="table" aria-pressed="false">Table</button><button type="button" data-view="entry" aria-pressed="false">Entry</button></div>
       <div class="notice"><b>Sample inspection data.</b> Ratings and notes are generated placeholders, not real MBTA records. Import a CSV below to load actual inspection history.</div>
 
       <fieldset>
@@ -247,11 +283,52 @@ table.members tbody tr:hover, table.members tbody tr:focus-visible { background:
 
   <aside id="detail" class="sheet" aria-live="polite"></aside>
 
+  <section id="entryView" hidden aria-label="Inspection entry">
+    <div class="ev-wrap">
+      <div class="ev-head"><h2>Inspection entry</h2><div class="views" role="group" aria-label="View"><button type="button" data-view="model" aria-pressed="true">3D model</button><button type="button" data-view="table" aria-pressed="false">Table</button><button type="button" data-view="entry" aria-pressed="false">Entry</button></div></div>
+      <div class="ev-store" id="evStore">Connecting to the inspection database…</div>
+      <form class="card" id="evForm" novalidate>
+        <div class="field">
+          <label class="eyebrow" for="evMember">Member ID</label>
+          <input type="search" id="evMember" list="evIds" placeholder="e.g. DT-L3-4/5-CD-2" autocomplete="off" spellcheck="false" required>
+          <datalist id="evIds"></datalist>
+          <div class="member-info" id="evInfo">Type a member ID, or click a member in the 3D model and choose Add inspection.</div>
+        </div>
+        <div class="field">
+          <span class="eyebrow" id="evRateLbl">Rating</span>
+          <div class="rate" role="radiogroup" aria-labelledby="evRateLbl">
+            <input type="radio" name="evRate" id="evR4" value="4"><label for="evR4" style="--c:var(--r-good)"><b>4</b><span>Good</span></label>
+            <input type="radio" name="evRate" id="evR3" value="3"><label for="evR3" style="--c:var(--r-fair)"><b>3</b><span>Fair</span></label>
+            <input type="radio" name="evRate" id="evR2" value="2"><label for="evR2" style="--c:var(--r-poor)"><b>2</b><span>Poor</span></label>
+            <input type="radio" name="evRate" id="evR1" value="1"><label for="evR1" style="--c:var(--r-serious)"><b>1</b><span>Critical</span></label>
+          </div>
+        </div>
+        <div class="field">
+          <label class="eyebrow" for="evText">Condition statement</label>
+          <textarea id="evText" maxlength="160" rows="2" placeholder="e.g. Spall at stem bearing, no exposed strand"></textarea>
+          <div class="presets" id="evPresets"></div>
+          <span class="counter" id="evCount">0 / 160</span>
+        </div>
+        <div class="row2">
+          <div class="field"><label class="eyebrow" for="evDate">Inspection date</label><input type="date" id="evDate" required></div>
+          <div class="field"><label class="eyebrow" for="evBy">Inspector</label><input type="text" id="evBy" maxlength="40" placeholder="Name or initials" autocomplete="off"></div>
+        </div>
+        <div class="actions"><button type="submit" class="primary" id="evSave">Save entry</button><button type="button" id="evShow">Show in model</button></div>
+        <div class="msg" id="evMsg" role="status"></div>
+        <div class="help">Shortcuts: press 1–4 to pick a rating when you are not typing, and Ctrl+Enter to save.</div>
+      </form>
+      <section class="card" aria-labelledby="evRecentH">
+        <div class="row" style="justify-content:space-between;flex-wrap:wrap"><h3 class="eyebrow" id="evRecentH" style="margin:0">Recent entries</h3><button type="button" id="evCsv">Download entries as CSV</button></div>
+        <ul class="recent" id="evList"></ul>
+      </section>
+    </div>
+  </section>
+
   <section id="tableView" hidden aria-label="Members table">
     <div class="tv-head">
       <div class="tv-title">
         <h2>Members</h2>
-        <div class="views" role="group" aria-label="View"><button type="button" data-view="model" aria-pressed="true">3D model</button><button type="button" data-view="table" aria-pressed="false">Table</button></div>
+        <div class="views" role="group" aria-label="View"><button type="button" data-view="model" aria-pressed="true">3D model</button><button type="button" data-view="table" aria-pressed="false">Table</button><button type="button" data-view="entry" aria-pressed="false">Entry</button></div>
       </div>
       <div class="tv-filters">
         <div class="grp"><span class="eyebrow">Condition</span><div class="chips" id="fCond"></div></div>
@@ -534,7 +611,14 @@ function sampleHistory(m) {
     return { date: `${yr}-${pad(month)}-${pad(day)}`, rating, desc: repaired ? REPAIRS[m.family || m.type] : pick(NOTES[m.family || m.type][pick(NOTE_KEYS[rating], r)], r) };
   });
 }
-members.forEach(m => { m.history = sampleHistory(m); m.source = 'sample'; });
+// Recorded inspections come from three places: inspections.csv beside the page, a CSV the viewer
+// imports, and entries made on the Entry page. Any recorded inspection replaces the sample history.
+members.forEach(m => { m.sample = sampleHistory(m); m.fileRecs = []; m.importRecs = []; m.entryRecs = []; m.history = m.sample; m.source = 'sample'; });
+function rebuildHistory(m) {
+  const real = [...m.fileRecs, ...m.importRecs, ...m.entryRecs];
+  if (real.length) { m.history = real.slice().sort((a, b) => a.date.localeCompare(b.date) || (a.created || '').localeCompare(b.created || '')); m.source = 'recorded'; }
+  else { m.history = m.sample; m.source = 'sample'; }
+}
 const latest = m => m.history.length ? m.history[m.history.length - 1].rating : null;
 
 /* ---------------- Theme ---------------- */
@@ -700,15 +784,16 @@ function renderDetail() {
       <div class="mid">${esc(m.id)}</div>
       <h2>${esc(m.name)}</h2>
     </div>
-    <div class="badge">${scoreBox(r)}<div><div style="font-weight:600">${r == null ? 'Not inspected' : RATING_WORD[r]}</div><div class="eyebrow">${h.length ? 'Latest · ' + h[0].date : ''} ${m.source === 'imported' ? '<span class="tag">imported</span>' : '<span class="tag">sample</span>'}</div></div></div>
+    <div class="badge">${scoreBox(r)}<div><div style="font-weight:600">${r == null ? 'Not inspected' : RATING_WORD[r]}</div><div class="eyebrow">${h.length ? 'Latest · ' + h[0].date : ''} <span class="tag">${m.source === 'sample' ? 'sample' : 'recorded'}</span></div></div></div>
     <dl class="specs"><dt>Grid</dt><dd>${esc(m.grid)}</dd>${m.specs.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
     ${h.length > 1 ? `<div class="spark"><h3 style="margin-bottom:4px">Rating over time</h3>${sparkline(m.history)}</div>` : ''}
     <div><h3 style="margin-bottom:4px">Inspection history (${h.length})</h3>
       <ol class="hist">${h.map(e => `<li>${scoreBox(e.rating, true)}<div><div class="d">${e.date} · ${RATING_WORD[e.rating] ?? ''}</div><div class="t">${esc(e.desc)}</div></div></li>`).join('') || '<li><span></span><div class="t">No inspections recorded.</div></li>'}</ol>
     </div>
-    <div class="actions"><button type="button" id="backBtn">Back to summary</button><button type="button" id="copyBtn">Copy ID</button><button type="button" id="focusBtn">Zoom to member</button></div>`;
+    <div class="actions"><button type="button" id="backBtn">Back to summary</button><button type="button" id="copyBtn">Copy ID</button><button type="button" id="focusBtn">Zoom to member</button><button type="button" id="addInspBtn" class="primary">Add inspection</button></div>`;
   $('backBtn').onclick = () => select(null);
   $('focusBtn').onclick = () => flyTo(m, true);
+  $('addInspBtn').onclick = () => openEntry(m);
   $('copyBtn').onclick = async (e) => {
     try { await navigator.clipboard.writeText(m.id); e.target.textContent = 'Copied'; }
     catch { const sel = getSelection(), rg = document.createRange(); rg.selectNodeContents(el.querySelector('.mid')); sel.removeAllRanges(); sel.addRange(rg); e.target.textContent = 'Selected, press Ctrl+C'; }
@@ -853,7 +938,8 @@ $('csvInput').addEventListener('change', async e => {
       if (!incoming.has(m)) incoming.set(m, []);
       incoming.get(m).push({ date, rating, desc: (r[iDesc] || '').trim() });
     }
-    incoming.forEach((list, m) => { m.history = list.sort((a, b) => a.date.localeCompare(b.date)); m.source = 'imported'; });
+    incoming.forEach((list, m) => { m.importRecs = list; rebuildHistory(m); });
+    refreshAll();
     const n = [...incoming.values()].reduce((a, b) => a + b.length, 0);
     msg.textContent = `Imported ${n} inspections for ${incoming.size} members.` + (unknown ? ` ${unknown} rows skipped: unknown ID (e.g. ${unknownIds.join(', ')}).` : '') + (bad ? ` ${bad} rows skipped: date must be YYYY-MM-DD and rating 1–4.` : '');
     repaintAll(); renderDetail();
@@ -877,7 +963,7 @@ function sheet(rows, widths, filterFrom) {
 }
 function buildWorkbook(list, scope) {
   const wb = XLSX.utils.book_new();
-  const imported = list.filter(m => m.source === 'imported').length;
+  const imported = list.filter(m => m.source !== 'sample').length;
   const tally = (label, ms) => {
     const c = { 1: 0, 2: 0, 3: 0, 4: 0 }; let none = 0, sum = 0, n = 0;
     ms.forEach(m => { const r = latest(m); if (r == null) none++; else { c[r]++; sum += r; n++; } });
@@ -889,7 +975,7 @@ function buildWorkbook(list, scope) {
     [],
     ['Generated', toDate(isoToday())],
     ['Scope', `${scope} (${list.length} members)`],
-    ['Data source', imported ? `${imported} members from imported inspection data; ${list.length - imported} members use generated sample data` : 'Generated sample data, not real inspection records'],
+    ['Data source', imported ? `${imported} members with recorded inspections; ${list.length - imported} members use generated sample data` : 'Generated sample data, not real inspection records'],
     ['Rating scale', '4 Good, 3 Fair, 2 Poor, 1 Critical'],
     [],
     ['Condition by level'], head('Level'),
@@ -1060,10 +1146,171 @@ function openInModel(id) {
 }
 function setView(v) {
   $('tableView').hidden = v !== 'table';
+  $('entryView').hidden = v !== 'entry';
+  if (v === 'entry') { tip.hidden = true; renderRecent(); }
   document.querySelectorAll('.views button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
   if (v === 'table') { tip.hidden = true; renderTable(); }
 }
 document.querySelectorAll('.views button').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+
+/* ---------------- Inspection entry ---------------- */
+// Entries are saved to the artifact's shared database when it is available (the claude.ai page),
+// otherwise in this browser; either way they can be downloaded as CSV to commit to the repo.
+const LS_KEY = 'alewife-inspection-entries', LS_BY = 'alewife-inspector';
+const store = { mode: 'loading', db: null, entries: [] };
+const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); return true; } catch { return false; } };
+$('evIds').innerHTML = members.map(m => `<option value="${esc(m.id)}"></option>`).join('');
+$('evDate').value = isoToday();
+$('evBy').value = lsGet(LS_BY) || '';
+function refreshAll() {
+  repaintAll(); renderDetail();
+  if (!$('tableView').hidden) renderTable();
+  if (tflt.model) applyModelFilter();
+}
+function applyEntries(list) {
+  store.entries = list.filter(e => byId.has(String(e.member).toUpperCase()) && e.rating >= 1 && e.rating <= 4 && /^\d{4}-\d{2}-\d{2}$/.test(e.date));
+  members.forEach(m => { if (m.entryRecs.length) { m.entryRecs = []; m._dirty = true; } });
+  store.entries.forEach(e => { const m = byId.get(e.member.toUpperCase()); m.entryRecs.push({ date: e.date, rating: e.rating, desc: e.desc || '', by: e.by || '', created: e.created || '', entryId: e.id }); m._dirty = true; });
+  members.forEach(m => { if (m._dirty) { rebuildHistory(m); m._dirty = false; } });
+  refreshAll(); renderRecent(); evMemberChanged();
+}
+function setStoreNote(html) { $('evStore').innerHTML = html; }
+async function initStore() {
+  let db = null;
+  if (window.claude?.use) { try { db = await window.claude.use('db'); } catch { db = null; } }
+  if (db) {
+    store.mode = 'db'; store.db = db;
+    setStoreNote('Loading entries from the shared inspection database…');
+    const slow = setTimeout(() => setStoreNote('The shared inspection database is not answering yet. Entries may be out of date.'), 10000);
+    db.collection('inspections').onSnapshot(snap => {
+      if (!snap.metadata.fromCache) clearTimeout(slow);
+      applyEntries(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+      setStoreNote(`<b>Shared database.</b> Entries save for everyone who can open this page (${store.entries.length.toLocaleString()} so far).`);
+    }, () => { clearTimeout(slow); setStoreNote('The shared inspection database stopped responding. Reload the page to reconnect.'); });
+  } else {
+    store.mode = 'local';
+    let list = []; try { list = JSON.parse(lsGet(LS_KEY) || '[]'); } catch { list = []; }
+    applyEntries(Array.isArray(list) ? list : []);
+    setStoreNote('<b>Saved in this browser only.</b> Use “Download entries as CSV” and add the file to the GitHub repo as <code>inspections.csv</code> so everyone sees them.');
+  }
+}
+// inspections.csv published beside the page (e.g. GitHub Pages) is loaded as recorded data
+async function loadRepoCsv() {
+  try {
+    const res = await fetch('inspections.csv', { cache: 'no-store' });
+    if (!res.ok) return;
+    const rows = parseCSV(await res.text()); if (rows.length < 2) return;
+    const h = rows[0].map(x => x.trim().toLowerCase());
+    const ix = k => h.indexOf(k), iId = ix('member_id'), iD = ix('date'), iR = ix('rating'), iT = ix('description'), iB = ix('inspector');
+    if (iId < 0 || iD < 0 || iR < 0) return;
+    rows.slice(1).forEach(r => {
+      const m = byId.get((r[iId] || '').trim().toUpperCase()); const rating = parseInt(r[iR], 10), date = (r[iD] || '').trim();
+      if (!m || !(rating >= 1 && rating <= 4) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+      m.fileRecs.push({ date, rating, desc: (r[iT] || '').trim(), by: iB >= 0 ? (r[iB] || '').trim() : '' });
+    });
+    members.forEach(m => { if (m.fileRecs.length) rebuildHistory(m); });
+    refreshAll();
+  } catch { /* no inspections.csv beside the page */ }
+}
+
+const evMember = () => byId.get($('evMember').value.trim().toUpperCase()) || null;
+const evRating = () => { const r = document.querySelector('input[name="evRate"]:checked'); return r ? +r.value : null; };
+function renderPresets() {
+  const m = evMember(), r = evRating(), el = $('evPresets');
+  if (!m || !r) { el.innerHTML = ''; return; }
+  const fam = m.family || m.type, keys = NOTE_KEYS[r];
+  const opts = [...new Set(keys.flatMap(k => NOTES[fam][k]))].slice(0, 4);
+  el.innerHTML = opts.map(t => `<button type="button" data-t="${esc(t)}">${esc(t)}</button>`).join('');
+}
+function evMemberChanged() {
+  const m = evMember(), info = $('evInfo'), v = $('evMember').value.trim();
+  if (!m) { info.textContent = v ? 'No member has that ID. Pick one from the list as you type.' : 'Type a member ID, or click a member in the 3D model and choose Add inspection.'; renderPresets(); return; }
+  const r = latest(m);
+  info.innerHTML = `<b>${esc(m.name)}</b><span>${esc(LEVEL_NAMES[m.level])} · ${esc(m.grid)}</span><span class="badge">${scoreBox(r, true)}<span>Current: ${r == null ? 'not inspected' : RATING_WORD[r]}${m.source === 'sample' ? ' (sample)' : ''}</span></span>`;
+  renderPresets();
+}
+$('evMember').addEventListener('input', evMemberChanged);
+document.querySelectorAll('input[name="evRate"]').forEach(i => i.addEventListener('change', renderPresets));
+$('evPresets').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('evText').value = b.dataset.t; updateCount(); $('evText').focus(); });
+const updateCount = () => { $('evCount').textContent = `${$('evText').value.length} / 160`; };
+$('evText').addEventListener('input', updateCount);
+$('evText').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('evForm').requestSubmit(); } });
+$('entryView').addEventListener('keydown', e => {
+  if (/^[1-4]$/.test(e.key) && !e.target.matches('input[type=text], input[type=search], input[type=date], textarea')) { const r = $('evR' + e.key); r.checked = true; r.focus(); renderPresets(); }
+});
+$('evShow').addEventListener('click', () => { const m = evMember(); if (m) { setView('model'); select(m); flyTo(m, true); } else $('evMsg').textContent = 'Enter a member ID first.'; });
+function openEntry(m) {
+  setView('entry');
+  if (m) { $('evMember').value = m.id; evMemberChanged(); }
+  document.querySelectorAll('input[name="evRate"]').forEach(i => i.checked = false);
+  $('evText').value = ''; updateCount(); renderPresets(); $('evMsg').textContent = '';
+  (m ? $('evR4') : $('evMember')).focus();
+}
+let saving = false;
+$('evForm').addEventListener('submit', async e => {
+  e.preventDefault(); if (saving) return;
+  const msg = $('evMsg'), m = evMember(), rating = evRating(), desc = $('evText').value.trim(), date = $('evDate').value, by = $('evBy').value.trim();
+  if (!m) { msg.textContent = 'Enter a valid member ID.'; $('evMember').focus(); return; }
+  if (!rating) { msg.textContent = 'Pick a rating from 1 to 4.'; $('evR4').focus(); return; }
+  if (!desc) { msg.textContent = 'Write a short condition statement.'; $('evText').focus(); return; }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { msg.textContent = 'Enter the inspection date.'; $('evDate').focus(); return; }
+  lsSet(LS_BY, by);
+  const entry = { member: m.id, date, rating, desc, by, created: new Date().toISOString() };
+  saving = true; $('evSave').disabled = true;
+  try {
+    if (store.mode === 'db') {
+      await store.db.collection('inspections').add(entry);
+    } else {
+      entry.id = 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const list = [...store.entries, entry];
+      if (!lsSet(LS_KEY, JSON.stringify(list))) msg.textContent = 'This browser is not keeping data. Download the entries as CSV before you close the page.';
+      applyEntries(list);
+    }
+    msg.textContent = `Saved ${m.id}: ${rating} ${RATING_WORD[rating]}.`;
+    document.querySelectorAll('input[name="evRate"]').forEach(i => i.checked = false);
+    $('evText').value = ''; updateCount(); renderPresets();
+    $('evMember').select(); $('evMember').focus();
+  } catch (err) {
+    const c = err && err.code;
+    msg.textContent = c === 'invalid_argument' ? 'You do not have permission to add entries here. Ask the owner to share the page with you as a Contributor or Editor.'
+      : c === 'quota_exceeded' ? 'The inspection database is full. Download the entries as CSV and ask the owner to archive old ones.'
+      : 'The entry was not saved. Check your connection and try again.';
+  } finally { saving = false; $('evSave').disabled = false; }
+});
+function renderRecent() {
+  const el = $('evList');
+  const list = store.entries.slice().sort((a, b) => (b.created || '').localeCompare(a.created || '')).slice(0, 60);
+  if (!list.length) { el.innerHTML = '<li class="help" style="display:block">No entries yet. Saved inspections appear here and update the model straight away.</li>'; return; }
+  el.innerHTML = list.map(e => `<li>${scoreBox(e.rating, true)}<div><button type="button" class="mid-link" data-id="${esc(e.member)}">${esc(e.member)}</button><div>${esc(e.desc)}</div><div class="who">${esc(e.date)}${e.by ? ' · ' + esc(e.by) : ''}</div></div><button type="button" class="del" data-del="${esc(e.id)}">Delete</button></li>`).join('');
+}
+$('evList').addEventListener('click', async e => {
+  const link = e.target.closest('.mid-link');
+  if (link) { const m = byId.get(link.dataset.id.toUpperCase()); if (m) { setView('model'); select(m); flyTo(m, true); } return; }
+  const del = e.target.closest('[data-del]'); if (!del) return;
+  if (del.dataset.armed !== '1') { del.dataset.armed = '1'; del.textContent = 'Confirm delete'; setTimeout(() => { if (del.isConnected) { del.dataset.armed = ''; del.textContent = 'Delete'; } }, 4000); return; }
+  const id = del.dataset.del;
+  try {
+    if (store.mode === 'db') await store.db.doc('inspections/' + id).delete();
+    else { const list = store.entries.filter(x => x.id !== id); lsSet(LS_KEY, JSON.stringify(list)); applyEntries(list); }
+  } catch { $('evMsg').textContent = 'The entry was not deleted. You may not have permission to change entries.'; }
+});
+const csvCell = v => { const t = String(v ?? ''); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+$('evCsv').addEventListener('click', async () => {
+  const msg = $('evMsg');
+  if (!store.entries.length) { msg.textContent = 'There are no entries to download yet.'; return; }
+  const rows = [['member_id', 'date', 'rating', 'description', 'inspector'], ...store.entries.slice().sort((a, b) => a.member.localeCompare(b.member) || a.date.localeCompare(b.date)).map(e => [e.member, e.date, e.rating, e.desc, e.by || ''])];
+  const csv = rows.map(r => r.map(csvCell).join(',')).join('\n') + '\n';
+  const dl = await downloadsReady;
+  if (dl) {
+    try { await dl.save({ filename: 'inspections.csv', data: csv }); msg.textContent = 'Saved inspections.csv.'; }
+    catch (err) { msg.textContent = err && err.code === 'declined' ? 'Download cancelled.' : 'Download is not available in this view.'; }
+    return;
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'inspections.csv';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  msg.textContent = 'Downloaded inspections.csv.';
+});
 
 /* ---------------- Theme sync ---------------- */
 function onTheme() { readPalette(); scene.background.copy(palette.sky); groundMat.color.copy(palette.ground); gridMat.color.copy(palette.grid); repaintAll(); }
@@ -1085,6 +1332,8 @@ renderer.setAnimationLoop(now => {
   renderer.render(scene, camera);
 });
 renderDetail();
+initStore();
+loadRepoCsv();
 </script>
 
 </html>

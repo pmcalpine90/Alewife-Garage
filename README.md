@@ -14,6 +14,24 @@ Load real data with **Import CSV** in the page.
 Download `index.html` and open it in a web browser (Chrome, Edge, Firefox or Safari).
 It needs an internet connection to load the 3D library and fonts.
 
+## Inspection entry
+
+Switch to **Entry** at the top of the side panel, or select a member in the 3D model and click **Add inspection**.
+
+1. Type or pick the member ID (the list suggests IDs as you type).
+2. Pick a rating: 4 Good, 3 Fair, 2 Poor, 1 Critical (or press 1–4).
+3. Write a short condition statement (up to 160 characters), or tap a suggested phrase.
+4. Check the date and inspector, then **Save entry** (or Ctrl+Enter). The form stays open for the next member.
+
+Saved entries update the model, table and Excel report straight away and replace that member's sample history.
+
+Where entries are kept:
+
+- **On the Claude page**: in the page's shared database, so everyone the page is shared with (as Contributor or Editor) can add and see entries.
+- **When opened from this repo**: in that browser only. Click **Download entries as CSV** and commit the file to this repo as `inspections.csv`.
+  When the page is served from a web address (for example GitHub Pages), it loads `inspections.csv` automatically for everyone.
+  When `index.html` is opened as a downloaded file, use **Import CSV** to load it instead.
+
 ## Table view
 
 Switch between **3D model** and **Table** at the top of the side panel. The table lists every member
@@ -42,7 +60,7 @@ The report reflects any imported CSV data and states which members still use sam
 
 ## Importing inspection data
 
-CSV columns: `member_id,date,rating,description`
+CSV columns: `member_id,date,rating,description` (an optional `inspector` column is kept by the entry page)
 
 - `date` as `YYYY-MM-DD`
 - `rating` from 1 to 4
