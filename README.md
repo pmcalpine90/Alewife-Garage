@@ -32,9 +32,17 @@ Where entries are kept:
   When the page is served from a web address (for example GitHub Pages), it loads `inspections.csv` automatically for everyone.
   When `index.html` is opened as a downloaded file, use **Import CSV** to load it instead.
 
+## Floor plan
+
+Switch to **Plan** to see one level at a time from above, drawn to scale on the A–K / 1–12 grid.
+
+- Pick the level (L1 Grade to L5 Roof). Each plan shows that level's deck (double tees, beams, ramp, slab) and the columns standing on it.
+- Members are colored by latest rating or by member type, the same as the 3D model.
+- Click a member to see its inspection history. Scroll or pinch to zoom, drag to pan, **Fit** to reset.
+
 ## Table view
 
-Switch between **3D model** and **Table** at the top of the side panel. The table lists every member
+Switch between **3D model**, **Plan**, **Table** and **Entry** at the top of the side panel. The table lists every member
 with its latest rating, last inspection date and latest finding, and can be filtered by:
 
 - **Condition**: 4 Good, 3 Fair, 2 Poor, 1 Critical

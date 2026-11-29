@@ -139,15 +139,15 @@ button.primary { background: var(--accent); color: var(--accent-fg); border-colo
 .tag { font-size: 11px; font-family: var(--font-mono); padding: 1px 6px; border-radius: 4px; background: var(--soft); border: 1px solid var(--line); color: var(--muted); }
 
 /* View switch + table view */
-.views { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--panel-solid); }
-.views button { border: 0; border-radius: 0; background: transparent; justify-content: center; font-weight: 500; padding: 6px 10px; }
+.views { display: grid; grid-template-columns: repeat(4, auto); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--panel-solid); }
+.views button { border: 0; border-radius: 0; background: transparent; justify-content: center; font-weight: 500; padding: 6px 8px; }
 .views button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
 #tableView[hidden] { display: none; }
 #tableView { position: absolute; inset: 0; z-index: 4; background: var(--bg); display: flex; flex-direction: column; min-width: 0; }
 .tv-head { padding-block: 14px 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--line); background: var(--panel-solid); }
 .tv-title { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
 .tv-title h2 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 19px; margin-right: auto; }
-.tv-title .views { width: 300px; max-width: 100%; }
+.tv-title .views { width: 340px; max-width: 100%; }
 .tv-filters { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: flex-end; }
 .tv-filters .grp { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .tv-filters select { font: 13px var(--font-body); padding: 6px 8px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); min-width: 92px; }
@@ -167,12 +167,33 @@ table.members td.num, table.members td.date { font-variant-numeric: tabular-nums
 table.members tbody tr { cursor: pointer; }
 table.members tbody tr:hover, table.members tbody tr:focus-visible { background: var(--soft); outline: none; }
 @media (max-width: 760px) { #tableView { display: block; overflow: auto; } .tv-body { overflow: visible; } }
+#planView[hidden] { display: none; }
+#planView { position: absolute; inset: 0; z-index: 4; background: var(--bg); display: flex; flex-direction: column; }
+#app.plan-mode #detail { z-index: 5; }
+.pv-head { padding-block: 12px 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; border-bottom: 1px solid var(--line); background: var(--panel-solid); }
+.pv-head h2 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 19px; }
+.pv-head .views { width: 340px; max-width: 100%; margin-left: auto; }
+.segs { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.segs button { border: 0; border-radius: 0; background: transparent; font-weight: 500; padding: 6px 10px; }
+.segs button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
+.pv-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; width: 100%; }
+.pv-legend div { display: flex; align-items: center; gap: 6px; }
+.pv-legend .sw { width: 12px; height: 9px; border-radius: 2px; }
+.pv-legend .k { display: none; }
+.pv-body { flex: 1; min-height: 0; position: relative; }
+@media (min-width: 1000px) { .pv-body { margin-right: 400px; } .pv-head { padding-right: 400px; } }
+#planSvg { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; user-select: none; }
+#planSvg.panning { cursor: grabbing; }
+#planSvg [data-id] { cursor: pointer; }
+#planSvg [data-id]:hover { stroke: var(--fg); stroke-width: 0.6; }
+.pv-zoom { position: absolute; left: max(12px, env(safe-area-inset-left, 0px)); bottom: 12px; display: flex; gap: 6px; }
+.pv-zoom button { min-width: 36px; justify-content: center; }
 #entryView[hidden] { display: none; }
 #entryView { position: absolute; inset: 0; z-index: 4; background: var(--bg); overflow: auto; }
 .ev-wrap { max-width: 1120px; margin: 0 auto; padding-block: 0 32px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 20px; align-items: start; }
 .ev-head { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding-top: 14px; }
 .ev-head h2 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 19px; margin-right: auto; }
-.ev-head .views { width: 300px; max-width: 100%; }
+.ev-head .views { width: 340px; max-width: 100%; }
 .ev-store { grid-column: 1 / -1; font-size: 12.5px; color: var(--muted); }
 .ev-store b { color: var(--fg); font-weight: 600; }
 .card { background: var(--panel-solid); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
@@ -225,7 +246,7 @@ table.members tbody tr:hover, table.members tbody tr:focus-visible { background:
       <span class="sum-hint">Grid A–K × 1–12 · 5 levels</span>
     </summary>
     <div class="tools-body">
-      <div class="views" role="group" aria-label="View"><button type="button" data-view="model" aria-pressed="true">3D model</button><button type="button" data-view="table" aria-pressed="false">Table</button><button type="button" data-view="entry" aria-pressed="false">Entry</button></div>
+      <div class="views" role="group" aria-label="View"><button type="button" data-view="model" aria-pressed="true">3D model</button><button type="button" data-view="plan" aria-pressed="false">Plan</button><button type="button" data-view="table" aria-pressed="false">Table</button><button type="button" data-view="entry" aria-pressed="false">Entry</button></div>
       <div class="notice"><b>Sample inspection data.</b> Ratings and notes are generated placeholders, not real MBTA records. Import a CSV below to load actual inspection history.</div>
 
       <fieldset>
@@ -283,9 +304,23 @@ table.members tbody tr:hover, table.members tbody tr:focus-visible { background:
 
   <aside id="detail" class="sheet" aria-live="polite"></aside>
 
+  <section id="planView" hidden aria-label="Floor plan">
+    <div class="pv-head">
+      <h2 id="pvTitle">Floor plan</h2>
+      <div class="segs" role="group" aria-label="Level" id="pvLevels"></div>
+      <div class="segs" role="group" aria-label="Color members by" id="pvMode"><button type="button" data-mode="rating">Latest rating</button><button type="button" data-mode="type">Member type</button></div>
+      <div class="views" role="group" aria-label="View"><button type="button" data-view="model" aria-pressed="true">3D model</button><button type="button" data-view="plan" aria-pressed="false">Plan</button><button type="button" data-view="table" aria-pressed="false">Table</button><button type="button" data-view="entry" aria-pressed="false">Entry</button></div>
+      <div class="pv-legend" id="pvLegend"></div>
+    </div>
+    <div class="pv-body">
+      <svg id="planSvg" role="img" aria-label="Floor plan of the selected level. Click a member to see its inspection history."></svg>
+      <div class="pv-zoom"><button type="button" id="pvIn" aria-label="Zoom in">+</button><button type="button" id="pvOut" aria-label="Zoom out">−</button><button type="button" id="pvFit">Fit</button></div>
+    </div>
+  </section>
+
   <section id="entryView" hidden aria-label="Inspection entry">
     <div class="ev-wrap">
-      <div class="ev-head"><h2>Inspection entry</h2><div class="views" role="group" aria-label="View"><button type="button" data-view="model" aria-pressed="true">3D model</button><button type="button" data-view="table" aria-pressed="false">Table</button><button type="button" data-view="entry" aria-pressed="false">Entry</button></div></div>
+      <div class="ev-head"><h2>Inspection entry</h2><div class="views" role="group" aria-label="View"><button type="button" data-view="model" aria-pressed="true">3D model</button><button type="button" data-view="plan" aria-pressed="false">Plan</button><button type="button" data-view="table" aria-pressed="false">Table</button><button type="button" data-view="entry" aria-pressed="false">Entry</button></div></div>
       <div class="ev-store" id="evStore">Connecting to the inspection database…</div>
       <form class="card" id="evForm" novalidate>
         <div class="field">
@@ -328,7 +363,7 @@ table.members tbody tr:hover, table.members tbody tr:focus-visible { background:
     <div class="tv-head">
       <div class="tv-title">
         <h2>Members</h2>
-        <div class="views" role="group" aria-label="View"><button type="button" data-view="model" aria-pressed="true">3D model</button><button type="button" data-view="table" aria-pressed="false">Table</button><button type="button" data-view="entry" aria-pressed="false">Entry</button></div>
+        <div class="views" role="group" aria-label="View"><button type="button" data-view="model" aria-pressed="true">3D model</button><button type="button" data-view="plan" aria-pressed="false">Plan</button><button type="button" data-view="table" aria-pressed="false">Table</button><button type="button" data-view="entry" aria-pressed="false">Entry</button></div>
       </div>
       <div class="tv-filters">
         <div class="grp"><span class="eyebrow">Condition</span><div class="chips" id="fCond"></div></div>
@@ -735,7 +770,7 @@ function applyVisibility() {
 }
 levelChips.addEventListener('change', e => { const L = +e.target.dataset.level; e.target.checked ? state.levels.add(L) : state.levels.delete(L); applyVisibility(); });
 typeChips.addEventListener('change', e => { const t = e.target.dataset.type; e.target.checked ? state.types.add(t) : state.types.delete(t); applyVisibility(); });
-document.querySelectorAll('input[name="mode"]').forEach(r => r.addEventListener('change', e => { state.mode = e.target.value; repaintAll(); renderLegend(); }));
+document.querySelectorAll('input[name="mode"]').forEach(r => r.addEventListener('change', e => { state.mode = e.target.value; repaintAll(); renderLegend(); if (!$('planView').hidden) renderPlan(); }));
 $('explode').addEventListener('input', e => {
   state.explode = +e.target.value; $('explodeVal').textContent = `${state.explode}′`;
   for (let L = 1; L <= 5; L++) levelGroups[L].position.y = (L-1) * state.explode;
@@ -792,7 +827,7 @@ function renderDetail() {
     </div>
     <div class="actions"><button type="button" id="backBtn">Back to summary</button><button type="button" id="copyBtn">Copy ID</button><button type="button" id="focusBtn">Zoom to member</button><button type="button" id="addInspBtn" class="primary">Add inspection</button></div>`;
   $('backBtn').onclick = () => select(null);
-  $('focusBtn').onclick = () => flyTo(m, true);
+  $('focusBtn').onclick = () => { setView('model'); flyTo(m, true); };
   $('addInspBtn').onclick = () => openEntry(m);
   $('copyBtn').onclick = async (e) => {
     try { await navigator.clipboard.writeText(m.id); e.target.textContent = 'Copied'; }
@@ -832,6 +867,7 @@ function select(m) {
     applyVisibility();
   }
   renderDetail();
+  if (!$('planView').hidden) { if (m && planLevelOf(m) !== planLevel) planLevel = planLevelOf(m); renderPlan(); }
 }
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let anim = null;
@@ -1146,6 +1182,9 @@ function openInModel(id) {
 }
 function setView(v) {
   $('tableView').hidden = v !== 'table';
+  $('planView').hidden = v !== 'plan';
+  $('app').classList.toggle('plan-mode', v === 'plan');
+  if (v === 'plan') { tip.hidden = true; requestAnimationFrame(() => { if (!pvb) fitPlan(); renderPlan(); }); }
   $('entryView').hidden = v !== 'entry';
   if (v === 'entry') { tip.hidden = true; renderRecent(); }
   document.querySelectorAll('.views button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
@@ -1166,6 +1205,7 @@ $('evBy').value = lsGet(LS_BY) || '';
 function refreshAll() {
   repaintAll(); renderDetail();
   if (!$('tableView').hidden) renderTable();
+  if (!$('planView').hidden) renderPlan();
   if (tflt.model) applyModelFilter();
 }
 function applyEntries(list) {
@@ -1311,6 +1351,119 @@ $('evCsv').addEventListener('click', async () => {
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   msg.textContent = 'Downloaded inspections.csv.';
 });
+
+/* ---------------- Floor plan ---------------- */
+// Plan of one level: its deck members (tees, beams, ramp, slab) plus the columns standing on it.
+let planLevel = 3, pvb = null;
+const svgEl = $('planSvg');
+const planLevelOf = m => m.type === 'column' ? m.tier : m.level;
+$('pvLevels').innerHTML = [1, 2, 3, 4, 5].map(L => `<button type="button" data-l="${L}">${L === 1 ? 'L1 Grade' : L === 5 ? 'L5 Roof' : 'L' + L}</button>`).join('');
+const _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3();
+function planRect(m) {
+  m.matrix.decompose(_p, _q, _s);
+  const x = _p.x + CX, z = _p.z + CZ, fam = m.family || m.type;
+  if (m.type === 'column') return { x: x - 1.5, z: z - 1.5, w: 3, d: 3 };
+  if (m.type === 'sog') return { x, z, w: _s.x, d: _s.z };
+  if (fam === 'dt') return { x: x - 4.4, z, w: 8.8, d: _s.z };
+  return { x, z: z - 1.25, w: _s.x * (m.type === 'ramp' ? Math.cos(RANG) : 1), d: 2.5 };
+}
+function planFill(m) {
+  if (m === state.selected) return 'var(--sel)';
+  if (state.mode === 'type') return `var(${TYPES[m.type].token})`;
+  return `var(${ratingVar(latest(m))})`;
+}
+const ORDER = { sog: 0, dt: 1, ramp: 1, girder: 2, column: 3 };
+function renderPlan() {
+  const L = planLevel;
+  document.querySelectorAll('#pvLevels button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.l === L)));
+  document.querySelectorAll('#pvMode button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode)));
+  $('pvTitle').textContent = `Floor plan · ${LEVEL_NAMES[L].replace(' · ', ' ')}`;
+  $('pvLegend').innerHTML = $('legend').innerHTML;
+  const list = members.filter(m => planLevelOf(m) === L && state.types.has(m.type))
+    .sort((a, b) => (ORDER[a.type === 'ramp' ? (a.family === 'dt' ? 'dt' : 'girder') : a.type] ?? 1) - (ORDER[b.type === 'ramp' ? (b.family === 'dt' ? 'dt' : 'girder') : b.type] ?? 1));
+  const out = [];
+  // grid lines and bubbles
+  const g0 = -26, gx1 = W + 14, gz1 = D + 14;
+  X.forEach((x, i) => out.push(`<line x1="${x}" y1="${g0}" x2="${x}" y2="${gz1}" class="gl"/><circle cx="${x}" cy="${g0 - 8}" r="7" class="bub"/><text x="${x}" y="${g0 - 8}" class="bt">${LET[i]}</text>`));
+  Z.forEach((z, j) => out.push(`<line x1="${g0}" y1="${z}" x2="${gx1}" y2="${z}" class="gl"/><circle cx="${g0 - 8}" cy="${z}" r="7" class="bub"/><text x="${g0 - 8}" y="${z}" class="bt${NUMS[j].length > 2 ? ' sm' : ''}">${NUMS[j]}</text>`));
+  // members
+  if (state.selected && list.includes(state.selected)) { list.splice(list.indexOf(state.selected), 1); list.push(state.selected); }
+  for (const m of list) {
+    const r = planRect(m), lr = latest(m);
+    out.push(`<rect data-id="${esc(m.id)}" x="${r.x.toFixed(2)}" y="${r.z.toFixed(2)}" width="${Math.max(r.w, 0.5).toFixed(2)}" height="${Math.max(r.d, 0.5).toFixed(2)}" fill="${planFill(m)}" class="${m.type === 'column' ? 'pc' : 'pm'}${m === state.selected ? ' sel' : ''}"><title>${esc(m.id)} · ${lr == null ? 'no rating' : lr + ' ' + RATING_WORD[lr]}</title></rect>`);
+  }
+  if (state.selected && list.includes(state.selected)) {
+    const r = planRect(state.selected), cx = r.x + r.w / 2, cy = r.z + r.d / 2, rad = Math.max(7, Math.min(Math.max(r.w, r.d) / 2 + 3, 40));
+    out.push(`<circle cx="${cx}" cy="${cy}" r="${rad}" class="halo"/>`);
+  }
+  // annotations
+  const zr = (Z[1] + Z[2]) / 2;
+  if (L >= 2 || L === 1) {
+    if (L <= 4) out.push(`<text x="${XB + 3}" y="${zr}" class="note" text-anchor="start">Ramp up to L${L + 1} →</text>`);
+    if (L >= 2) out.push(`<text x="${XJ - 3}" y="${zr}" class="note" text-anchor="end">← Ramp down to L${L - 1}</text>`);
+  }
+  if (L >= 2) out.push(`<text x="${(X[1] + X[8]) / 2}" y="${(Z[4] + Z[5]) / 2}" class="note" text-anchor="middle">Light well (open)</text>`);
+  if (L === 2) out.push(`<text x="${(X[0] + X[1]) / 2}" y="${Z[5]}" class="note" text-anchor="middle" transform="rotate(-90 ${(X[0] + X[1]) / 2} ${Z[5]})">Open to grade</text>`);
+  svgEl.innerHTML = `<style>
+    .gl{stroke:var(--grid);stroke-width:.4;stroke-dasharray:4 3;fill:none}
+    .bub{fill:var(--panel-solid);stroke:var(--grid);stroke-width:.8}
+    .bt{font:700 8px Archivo,Arial,sans-serif;fill:var(--fg);text-anchor:middle;dominant-baseline:central}
+    .bt.sm{font-size:5.5px}
+    .pm{stroke:var(--bg);stroke-width:.35}
+    .pc{stroke:var(--fg);stroke-width:.5}
+    .sel{stroke:var(--sel);stroke-width:2.2}
+    .halo{fill:none;stroke:var(--sel);stroke-width:1.6;pointer-events:none}
+    .note{font:600 6px "IBM Plex Sans",sans-serif;fill:var(--fg);paint-order:stroke;stroke:var(--bg);stroke-width:2px;pointer-events:none;dominant-baseline:central}
+  </style>${out.join('')}`;
+  applyVB();
+}
+function applyVB() { if (pvb) svgEl.setAttribute('viewBox', `${pvb.x} ${pvb.y} ${pvb.w} ${pvb.h}`); }
+function fitPlan() {
+  const r = svgEl.getBoundingClientRect(); if (!r.width || !r.height) return;
+  const bx = -48, by = -48, bw = W + 70, bh = D + 70, ar = r.width / r.height;
+  let w = bw, h = bh; if (bw / bh > ar) h = bw / ar; else w = bh * ar;
+  pvb = { x: bx - (w - bw) / 2, y: by - (h - bh) / 2, w, h }; applyVB();
+}
+function zoomAt(cx, cy, k) {
+  const r = svgEl.getBoundingClientRect();
+  const px = pvb.x + (cx - r.left) / r.width * pvb.w, py = pvb.y + (cy - r.top) / r.height * pvb.h;
+  const nw = Math.min(Math.max(pvb.w * k, 25), 2500), kk = nw / pvb.w;
+  pvb = { x: px - (px - pvb.x) * kk, y: py - (py - pvb.y) * kk, w: pvb.w * kk, h: pvb.h * kk }; applyVB();
+}
+svgEl.addEventListener('wheel', e => { if (!pvb) return; e.preventDefault(); zoomAt(e.clientX, e.clientY, Math.exp(e.deltaY * 0.0015)); }, { passive: false });
+const ptrs = new Map(); let panStart = null, pinchD = 0, moved = 0, downTarget = null;
+svgEl.addEventListener('pointerdown', e => {
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptrs.size === 1) { moved = 0; downTarget = e.target.closest('[data-id]'); panStart = { x: e.clientX, y: e.clientY }; }
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinchD = Math.hypot(a.x - b.x, a.y - b.y); }
+  svgEl.setPointerCapture(e.pointerId);
+});
+svgEl.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId) || !pvb) return;
+  const prev = ptrs.get(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  const r = svgEl.getBoundingClientRect();
+  if (ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()], dd = Math.hypot(a.x - b.x, a.y - b.y);
+    if (pinchD) zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, pinchD / dd); pinchD = dd; moved = 99; return;
+  }
+  const dx = e.clientX - prev.x, dy = e.clientY - prev.y; moved += Math.abs(dx) + Math.abs(dy);
+  if (moved > 4) { svgEl.classList.add('panning'); pvb.x -= dx / r.width * pvb.w; pvb.y -= dy / r.height * pvb.h; applyVB(); }
+});
+const endPtr = e => {
+  ptrs.delete(e.pointerId);
+  if (ptrs.size === 0) {
+    svgEl.classList.remove('panning');
+    if (moved <= 4 && downTarget && e.type === 'pointerup') { const m = byId.get(downTarget.dataset.id.toUpperCase()); if (m) select(m); }
+    downTarget = null; pinchD = 0;
+  }
+};
+svgEl.addEventListener('pointerup', endPtr); svgEl.addEventListener('pointercancel', endPtr);
+$('pvIn').onclick = () => { const r = svgEl.getBoundingClientRect(); zoomAt(r.left + r.width / 2, r.top + r.height / 2, 0.7); };
+$('pvOut').onclick = () => { const r = svgEl.getBoundingClientRect(); zoomAt(r.left + r.width / 2, r.top + r.height / 2, 1 / 0.7); };
+$('pvFit').onclick = fitPlan;
+$('pvLevels').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; planLevel = +b.dataset.l; renderPlan(); });
+$('pvMode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('mode-' + b.dataset.mode).click(); });
+new ResizeObserver(() => { if (!$('planView').hidden) { fitPlan(); } }).observe(svgEl);
 
 /* ---------------- Theme sync ---------------- */
 function onTheme() { readPalette(); scene.background.copy(palette.sky); groundMat.color.copy(palette.ground); gridMat.color.copy(palette.grid); repaintAll(); }
