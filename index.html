@@ -202,6 +202,10 @@ table.members tbody tr:hover, table.members tbody tr:focus-visible { background:
 .field input#evMember { font-family: var(--font-mono); }
 .field textarea { resize: vertical; min-height: 64px; }
 .field :focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
+.pick3 { display: grid; grid-template-columns: 1fr 1.3fr; gap: 10px 12px; }
+.pick3 .field:last-child { grid-column: 1 / -1; }
+.field select { font: 14px var(--font-body); padding: 8px 10px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); width: 100%; min-width: 0; }
+.field select#evPick { font-family: var(--font-mono); font-size: 13px; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .member-info { font-size: 13px; color: var(--muted); min-height: 1.4em; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .member-info b { color: var(--fg); font-weight: 600; }
@@ -323,11 +327,16 @@ table.members tbody tr:hover, table.members tbody tr:focus-visible { background:
       <div class="ev-head"><h2>Inspection entry</h2><div class="views" role="group" aria-label="View"><button type="button" data-view="model" aria-pressed="true">3D model</button><button type="button" data-view="plan" aria-pressed="false">Plan</button><button type="button" data-view="table" aria-pressed="false">Table</button><button type="button" data-view="entry" aria-pressed="false">Entry</button></div></div>
       <div class="ev-store" id="evStore">Connecting to the inspection database…</div>
       <form class="card" id="evForm" novalidate>
+        <div class="pick3">
+          <div class="field"><label class="eyebrow" for="evLevel">Level</label><select id="evLevel"></select></div>
+          <div class="field"><label class="eyebrow" for="evType">Member type</label><select id="evType"></select></div>
+          <div class="field"><label class="eyebrow" for="evPick">Member</label><select id="evPick"></select></div>
+        </div>
         <div class="field">
           <label class="eyebrow" for="evMember">Member ID</label>
           <input type="search" id="evMember" list="evIds" placeholder="e.g. DT-L3-4/5-CD-2" autocomplete="off" spellcheck="false" required>
           <datalist id="evIds"></datalist>
-          <div class="member-info" id="evInfo">Type a member ID, or click a member in the 3D model and choose Add inspection.</div>
+          <div class="member-info" id="evInfo">Choose a member from the lists above, type its ID, or click a member in the 3D model or plan and choose Add inspection.</div>
         </div>
         <div class="field">
           <span class="eyebrow" id="evRateLbl">Rating</span>
@@ -1255,6 +1264,31 @@ async function loadRepoCsv() {
 }
 
 const evMember = () => byId.get($('evMember').value.trim().toUpperCase()) || null;
+// Pull-down picker: level → member type → member
+$('evLevel').innerHTML = [1, 2, 3, 4, 5].map(L => `<option value="${L}">${LEVEL_NAMES[L]}</option>`).join('');
+const natural = (a, b) => a.id.localeCompare(b.id, undefined, { numeric: true });
+function pickList() { const L = +$('evLevel').value, t = $('evType').value; return members.filter(m => m.level === L && m.type === t).sort(natural); }
+function fillTypes(keep) {
+  const L = +$('evLevel').value;
+  const types = Object.keys(TYPES).filter(k => members.some(m => m.level === L && m.type === k));
+  $('evType').innerHTML = types.map(k => `<option value="${k}">${TYPES[k].label}</option>`).join('');
+  $('evType').value = types.includes(keep) ? keep : (types.includes('dt') ? 'dt' : types[0]);
+}
+function fillPick(selectId) {
+  const list = pickList();
+  $('evPick').innerHTML = '<option value="">Choose a member…</option>' + list.map(m => { const r = latest(m); return `<option value="${esc(m.id)}">${esc(m.id)} · ${esc(m.grid)} · ${r == null ? '–' : r + ' ' + RATING_WORD[r]}</option>`; }).join('');
+  $('evPick').value = selectId && list.some(m => m.id === selectId) ? selectId : '';
+}
+function syncPicker(m) {
+  if (!m) return;
+  if (+$('evLevel').value !== m.level) { $('evLevel').value = String(m.level); fillTypes(m.type); }
+  if ($('evType').value !== m.type) { $('evType').value = m.type; }
+  fillPick(m.id);
+}
+$('evLevel').addEventListener('change', () => { fillTypes($('evType').value); fillPick(); });
+$('evType').addEventListener('change', () => fillPick());
+$('evPick').addEventListener('change', () => { const id = $('evPick').value; if (!id) return; $('evMember').value = id; evMemberChanged(true); $('evR4').focus(); });
+$('evLevel').value = '3'; fillTypes('dt'); fillPick();
 const evRating = () => { const r = document.querySelector('input[name="evRate"]:checked'); return r ? +r.value : null; };
 function renderPresets() {
   const m = evMember(), r = evRating(), el = $('evPresets');
@@ -1263,14 +1297,15 @@ function renderPresets() {
   const opts = [...new Set(keys.flatMap(k => NOTES[fam][k]))].slice(0, 4);
   el.innerHTML = opts.map(t => `<button type="button" data-t="${esc(t)}">${esc(t)}</button>`).join('');
 }
-function evMemberChanged() {
+function evMemberChanged(fromPick) {
   const m = evMember(), info = $('evInfo'), v = $('evMember').value.trim();
-  if (!m) { info.textContent = v ? 'No member has that ID. Pick one from the list as you type.' : 'Type a member ID, or click a member in the 3D model and choose Add inspection.'; renderPresets(); return; }
+  if (m && fromPick !== true) syncPicker(m);
+  if (!m) { info.textContent = v ? 'No member has that ID. Pick one from the list as you type.' : 'Choose a member from the lists above, type its ID, or click a member in the 3D model or plan and choose Add inspection.'; renderPresets(); return; }
   const r = latest(m);
   info.innerHTML = `<b>${esc(m.name)}</b><span>${esc(LEVEL_NAMES[m.level])} · ${esc(m.grid)}</span><span class="badge">${scoreBox(r, true)}<span>Current: ${r == null ? 'not inspected' : RATING_WORD[r]}${m.source === 'sample' ? ' (sample)' : ''}</span></span>`;
   renderPresets();
 }
-$('evMember').addEventListener('input', evMemberChanged);
+$('evMember').addEventListener('input', () => evMemberChanged());
 document.querySelectorAll('input[name="evRate"]').forEach(i => i.addEventListener('change', renderPresets));
 $('evPresets').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('evText').value = b.dataset.t; updateCount(); $('evText').focus(); });
 const updateCount = () => { $('evCount').textContent = `${$('evText').value.length} / 160`; };
@@ -1310,7 +1345,11 @@ $('evForm').addEventListener('submit', async e => {
     msg.textContent = `Saved ${m.id}: ${rating} ${RATING_WORD[rating]}.`;
     document.querySelectorAll('input[name="evRate"]').forEach(i => i.checked = false);
     $('evText').value = ''; updateCount(); renderPresets();
-    $('evMember').select(); $('evMember').focus();
+    const list = pickList(), i = list.findIndex(x => x.id === m.id);
+    if (i >= 0 && i < list.length - 1) {
+      const next = list[i + 1]; $('evMember').value = next.id; evMemberChanged(); $('evR4').focus();
+      msg.textContent += ` Next: ${next.id}.`;
+    } else { fillPick(m.id); $('evMember').select(); $('evMember').focus(); }
   } catch (err) {
     const c = err && err.code;
     msg.textContent = c === 'invalid_argument' ? 'You do not have permission to add entries here. Ask the owner to share the page with you as a Contributor or Editor.'

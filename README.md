@@ -18,7 +18,7 @@ It needs an internet connection to load the 3D library and fonts.
 
 Switch to **Entry** at the top of the side panel, or select a member in the 3D model and click **Add inspection**.
 
-1. Type or pick the member ID (the list suggests IDs as you type).
+1. Pick the member from the **Level → Member type → Member** pull-down lists (each shows grid location and current rating), or type its ID. After you save, the form moves to the next member in the list.
 2. Pick a rating: 4 Good, 3 Fair, 2 Poor, 1 Critical (or press 1–4).
 3. Write a short condition statement (up to 160 characters), or tap a suggested phrase.
 4. Check the date and inspector, then **Save entry** (or Ctrl+Enter). The form stays open for the next member.
